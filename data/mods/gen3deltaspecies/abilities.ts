@@ -38,7 +38,18 @@ disguise: {
 	},
 },
 
+dragoncurse: {
+	name: "Dragon Curse",
+	gen: 3,
+	rating: 2,
+	shortDesc: "The opposing Pokémon directly opposite this Pokémon loses 1/8 of its max HP each turn if it is a Delta species.",
+	onResidual(pokemon) {
+		const target = pokemon.side.foe.active[pokemon.position];
+		if (!target || target.fainted || !isDelta(target)) return;
 
+		this.damage(target.maxhp / 8, target, pokemon);
+	},
+},
 	overzealous: {
 		name: "Overzealous",
 		gen: 3,
@@ -62,6 +73,14 @@ shieldveil: {
 			pokemon && !pokemon.fainted && pokemon.hasAbility('shieldveil')
 		);
 		if (allyHasShieldVeil) return 0;
+	},
+},
+extraliquid: {
+	name: "Extra Liquid",
+	gen: 3,
+	rating: 3,
+	onAnyDeductPP(target, source) {
+		if (isPokemonEx(source)) return 1;
 	},
 },
 
@@ -99,6 +118,23 @@ battleaura: {
 		if (deltaCount) return this.chainModify([10 + deltaCount, 10]);
 	},
 },
+tropicalheal: {
+	name: "Tropical Heal",
+	gen: 3,
+	rating: 2,
+	shortDesc: "Cures the status conditions of the holder's party when it switches out.",
+	onSwitchOut(pokemon) {
+		let curedAnyone = false;
+
+		for (const ally of pokemon.side.pokemon) {
+			if (ally.cureStatus()) curedAnyone = true;
+		}
+
+		if (curedAnyone) {
+			this.add('-activate', pokemon, 'ability: Tropical Heal');
+		}
+	},
+},
 energyjump: {
 	name: "Energy Jump",
 	gen: 3,
@@ -126,6 +162,7 @@ energyjump: {
 		const recipient = this.sample(recipients);
 		donor.slot.pp--;
 		recipient.slot.pp++;
+		this.runEvent('RestorePP', recipient.ally, pokemon, this.effect);
 	},
 },
 crushdraw: {
@@ -139,6 +176,7 @@ crushdraw: {
 		if (!moves.length) return;
 
 		this.sample(moves).pp++;
+		this.runEvent('RestorePP', pokemon, pokemon, this.effect);
 	},
 },
 
@@ -151,6 +189,7 @@ deltacontrol: {
 		if (!moves.length) return;
 
 		this.sample(moves).pp++;
+		this.runEvent('RestorePP', pokemon, pokemon, this.effect);
 	},
 },
 
@@ -190,8 +229,9 @@ shininghorn: {
 		const baseSpecies = target.species.baseSpecies;
 		const fossils = [
 			"Aerodactyl", "Omanyte", "Omastar", "Kabuto", "Kabutops",
-			"Lileep", "Cradily", "Anorith", "Armaldo",
+			"Lileep", "Cradily", "Anorith", "Armaldo", 
 		];
+		if (target.ability === 'Shining Horn') return;
 		if (fossils.includes(baseSpecies)) return;
 
 		// Only affect single-stage Pokémon and the first Pokémon in an evolution line.
@@ -233,11 +273,71 @@ onImmunity(type) {
 		if (!this.field.isWeather('sandstorm')) return;
 
 	if (pokemon.side.foe.addSideCondition('spikes', pokemon, this.effect)) {
-			this.add('-sidestart', pokemon.side.foe, 'Spikes');
+			
 			this.add('-activate', pokemon, 'ability: Delta Spikes');
 		}
 	}
 	
+},
+
+
+primalrecall: {
+		name: "Primal Recall",
+		gen: 3,
+		rating: 2,
+		onResidual(pokemon) {
+		if (!this.randomChance(1, 2)) return;
+
+		const moves = pokemon.moveSlots.filter(slot => slot.pp < slot.maxpp);
+		if (!moves.length) return;
+
+		this.sample(moves).pp++;
+		this.runEvent('RestorePP', pokemon, pokemon, this.effect);
+	},
+
+	},
+
+	deltamoon: {
+	name: "Delta Moon",
+	gen: 3,
+	rating: 2,
+	onFoeRestorePP(target, source) {
+		if (!source || source.fainted || !source.isActive) return;
+		this.damage(source.maxhp / 16, source, target, this.effect);
+	},
+},
+
+deltaheal: {
+	name: "Delta Heal",
+	gen: 3,
+	rating: 2,
+	onResidual(pokemon) {
+		const candidates = pokemon.side.pokemon.filter(ally =>
+			!ally.fainted && ally.hp < ally.maxhp && isDelta(ally)
+		);
+		if (!candidates.length) return;
+
+		const target = this.sample(candidates);
+		const healed = this.heal(target.maxhp / 16, target, pokemon, this.effect);
+		if (healed) {
+			this.add('-activate', pokemon, 'ability: Delta Heal', target);
+		}
+	},
+},
+
+hardenedshell: {	
+	name: "Hardened Shell",
+	gen: 3,
+	rating: 3,
+onSourceModifyDamage(damage, source) {
+		
+			return this.chainModify(0.9);
+		
+	},
+
+
 }
+
+
 };
 

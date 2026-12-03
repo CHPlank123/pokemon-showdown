@@ -1,3 +1,4 @@
+import {isPokemonEx} from './pokemon-ex';
 export const Scripts: ModdedBattleScriptsData = {
 	inherit: 'gen3',
 	gen: 3,
@@ -6,15 +7,41 @@ export const Scripts: ModdedBattleScriptsData = {
 		inherit: true,
 
 		ignoringAbility() {
-			if (
-				this.volatiles['abilityimprison'] &&
-				!this.hasItem('Ability Shield') &&
-				!this.getAbility().flags['cantsuppress']
-			) {
-				return true;
-			}
-			return Object.getPrototypeOf(this).ignoringAbility.call(this);
-		},
+	const crystalIsActive = this.isActive && this.battle.getAllActive().some(pokemon =>
+		pokemon.item === 'cessationcrystal' && !pokemon.fainted
+	);
+	if (crystalIsActive) return true;
+
+	if (
+		this.volatiles['abilityimprison'] &&
+		!this.hasItem('Ability Shield') &&
+		!this.getAbility().flags['cantsuppress']
+	) {
+		return true;
+	}
+
+
+if (Object.getPrototypeOf(this).ignoringAbility.call(this)) return true;
+
+if (
+	this.isActive &&
+	isPokemonEx(this) &&
+	this.ability !== 'extraliquid' &&
+	!this.hasItem('Ability Shield') &&
+	!this.getAbility().flags['cantsuppress']
+) {
+	const activeExtraLiquid = this.battle.getAllActive().some(holder =>
+		holder.ability === 'extraliquid' &&
+		!holder.volatiles['gastroacid'] &&
+		!holder.transformed &&
+		!holder.abilityState.ending
+	);
+	if (activeExtraLiquid) return true;
+}
+
+return false;
+//	return Object.getPrototypeOf(this).ignoringAbility.call(this);
+},
 
 		getMoveRequestData() {
 			const request = Object.getPrototypeOf(this).getMoveRequestData.call(this);

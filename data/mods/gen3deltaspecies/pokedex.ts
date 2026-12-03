@@ -2049,7 +2049,7 @@ export const Pokedex: { [k: string]: AnyObject } = {
 		},
 		abilities: {
 			0: "Rock Head",
-			1: "Pressure",
+			1: "Primal Recall",
 		},
 		heightm: 1.8,
 		weightkg: 59,
@@ -3275,7 +3275,7 @@ export const Pokedex: { [k: string]: AnyObject } = {
 			spe: 110,
 		},
 		abilities: {
-			0: "Synchronize",
+			0: "Delta Heal",
 		},
 		heightm: 0.9,
 		weightkg: 26.5,
@@ -3311,8 +3311,7 @@ export const Pokedex: { [k: string]: AnyObject } = {
 			spe: 65,
 		},
 		abilities: {
-			0: "Synchronize",
-			1: "Inner Focus",
+			0: "Delta Moon",
 		},
 		heightm: 1,
 		weightkg: 27,
@@ -3331,7 +3330,7 @@ export const Pokedex: { [k: string]: AnyObject } = {
 		baseSpecies: "Gligar",
 		forme: "Delta",
 		types: [
-			"Electric",
+			"Electric", "Flying"
 		],
 		spriteid: "gligar",
 		baseStats: {
@@ -3439,8 +3438,7 @@ export const Pokedex: { [k: string]: AnyObject } = {
 			spe: 85,
 		},
 		abilities: {
-			0: "Swift Swim",
-			1: "Damp",
+			0: "Dragon Curse",
 		},
 		heightm: 1.8,
 		weightkg: 152,
@@ -3873,7 +3871,7 @@ export const Pokedex: { [k: string]: AnyObject } = {
 			spe: 120,
 		},
 		abilities: {
-			0: "Overgrow",
+			0: "Extra Liquid",
 		},
 		heightm: 1.7,
 		weightkg: 52.2,
@@ -4801,7 +4799,7 @@ camerupt: {
 			spe: 51,
 		},
 		abilities: {
-			0: "Chlorophyll",
+			0: "Tropical Heal",
 		},
 		heightm: 2,
 		weightkg: 100,
@@ -4925,6 +4923,7 @@ camerupt: {
 		},
 		abilities: {
 			0: "Rock Head",
+			1: "Hardened Shell",
 		},
 		heightm: 1.1,
 		weightkg: 110.5,

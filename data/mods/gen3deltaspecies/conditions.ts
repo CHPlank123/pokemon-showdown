@@ -1,4 +1,24 @@
 
+import type {Battle} from '../../../sim/battle';
+import type {Pokemon} from '../../../sim/pokemon';
+
+export function triggerDeltaMoon(
+	battle: Battle,
+	ppRecipient: Pokemon,
+	activePokemon: Pokemon
+) {
+	const holder = ppRecipient.side.foe.active.find(pokemon =>
+		pokemon.hasAbility('deltamoon')
+	);
+	if (!holder || activePokemon.fainted || !activePokemon.isActive) return;
+
+	battle.damage(
+		activePokemon.maxhp / 16,
+		activePokemon,
+		holder,
+		battle.dex.abilities.get('deltamoon')
+	);
+}
 
 export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDataTable = {
 	abilityimprison: {

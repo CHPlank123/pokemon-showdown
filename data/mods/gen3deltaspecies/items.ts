@@ -25,12 +25,7 @@ stoneenergy: {
 		spritenum: 437,
 		gen: 3},
 
-	crystalshard: { 
-		name : "Crystal Shard",
-		spritenum: 300,
-		gen: 3,
-	},
-
+	
 	windstorm: {
 		name: "Windstorm",
 		spritenum: 437,
@@ -56,10 +51,99 @@ stoneenergy: {
 },
 	
 	},
+
+crystalshard: {
+	name: "Crystal Shard",
+	spritenum: 300,
+	gen: 3,
+	desc: "Changes the holder to a Normal type. After it uses an attacking move, the item is consumed and its original typing returns.",
+	shortDesc: "Holder becomes Normal until it uses an attacking move; then the item is consumed.",
+
+	onStart(pokemon) {
+		this.effectState.originalTypes = pokemon.types.slice();
+
+		if (pokemon.setType('Normal')) {
+			this.add('-start', pokemon, 'typechange', 'Normal', '[from] item: Crystal Shard');
+		}
+	},
+
+	onSourceAfterMoveSecondary(target, source, move) {
+		if (!source || !move || move.category === 'Status') return;
+
+		const originalTypes = this.effectState.originalTypes;
+		if (!originalTypes) return;
+
+		if (source.setType(originalTypes)) {
+			this.add('-end', source, 'typechange');
+		}
+		source.useItem();
+	},
+},
+
+	mysteriousshard: {
+	name: "Mysterious Shard",
+	spritenum: 652, 
+	gen: 3,
+	desc: "Blocks one damaging move from a Pokémon-ex, then is consumed. If held by a Pokémon-ex, it is consumed at the end of the turn.",
+	shortDesc: "Blocks one damaging move from a Pokémon-ex, consumed if held by a Pokémon-ex.",
+	onTryHit(target, source, move) {
+		if (
+			!source ||
+			!move ||
+			move.category === 'Status' ||
+			!isPokemonEx(source)
+		) return;
+
+		this.add('-activate', target, 'item: Mysterious Shard');
+		target.useItem();
+		return null;
+	},
+	onResidual(pokemon) {
+		if (isPokemonEx(pokemon)) pokemon.useItem();
+	},
+},
+	memoryberry: {
+	name: "Memory Berry",
+	spritenum: 71,
+	gen: 3,
+	desc: "At 25% HP or less, uses a random damaging move the holder learns by leveling up in Gen 3 or currently knows, then consumes itself.",
+	shortDesc: "At 25% HP or less, uses a random eligible attack.",
+	onUpdate(pokemon) {
+		if (pokemon.hp <= pokemon.maxhp / 4) pokemon.eatItem();
+	},
+	onEat(pokemon) {
+		const eligibleMoves = new Set<string>();
+
+		for (const learnsetData of this.dex.species.getFullLearnset(pokemon.species.id)) {
+			for (const [moveid, sources] of Object.entries(learnsetData.learnset)) {
+				if (sources.some(source => source.startsWith('3L'))) {
+					eligibleMoves.add(moveid);
+				}
+			}
+		}
+
+		for (const slot of pokemon.moveSlots) {
+			eligibleMoves.add(slot.id);
+		}
+
+		const attacks = [...eligibleMoves].filter(moveid => {
+			const move = this.dex.moves.get(moveid);
+			return move.exists && move.category !== 'Status';
+		});
+		if (!attacks.length) return;
+
+		const move = this.sample(attacks);
+		this.add('-activate', pokemon, 'item: Memory Berry');
+		this.actions.useMove(move, pokemon);
+	},
+},
 cessationcrystal: {
-		name: "Cessation Crystal",
-		spritenum: 437,
-		gen: 3,},
+	name: "Cessation Crystal",
+	spritenum: 180,
+	gen: 3,
+	desc: "While the holder is on the field, all Pokémon on the field have their abilities suppressed.",
+	shortDesc: "Suppresses all active Pokémon's abilities.",
+},
 
 holonfield: {
 		name: "Holon Field",
