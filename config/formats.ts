@@ -5775,7 +5775,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
     name: "[Gen 3] Delta Species",
     mod: 'gen3deltaspecies',
     gameType: 'singles',
-    ruleset: ['Standard', "Sleep Moves Clause", "Baton Pass Stat Trap Clause", 'Accuracy Trap Clause', 'Freeze Clause Mod', 'Speed Pass Clause'],
+    ruleset: ['Standard', "Sleep Moves Clause", "Baton Pass Stat Trap Clause", 'Accuracy Trap Clause', 'Freeze Clause Mod', 'Speed Pass Clause', 'shinyonlydeltas'],
 	banlist: ['Uber'],
 	unbanlist:['Mimikyu']
 },

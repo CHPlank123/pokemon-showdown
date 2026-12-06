@@ -51,7 +51,24 @@ stoneenergy: {
 },
 	
 	},
+leppaberry: {
+	inherit: true,
+	onEat(pokemon) {
+		const moveSlot = pokemon.moveSlots.find(move => move.pp === 0) ||
+			pokemon.moveSlots.find(move => move.pp < move.maxpp);
+		if (!moveSlot) return;
 
+		const oldPP = moveSlot.pp;
+		const addedPP = pokemon.hasAbility('ripen') ? 20 : 10;
+		moveSlot.pp = Math.min(moveSlot.pp + addedPP, moveSlot.maxpp);
+
+		this.add('-activate', pokemon, 'item: Leppa Berry', moveSlot.move, '[consumed]');
+
+		if (moveSlot.pp > oldPP) {
+			this.runEvent('RestorePP', pokemon, pokemon, this.effect);
+		}
+	},
+},
 crystalshard: {
 	name: "Crystal Shard",
 	spritenum: 300,
